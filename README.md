@@ -63,4 +63,4 @@ Claude Code への導入は、`guide.html` の付録Aを見てください。
 - Thomas Hikaru Clark, Matias B. Martin, Kyle Mahowald. "Why is AI-generated language so hard to understand?" arXiv:2610.29162, 2026. https://arxiv.org/abs/2610.29162
 - 論文のライセンスは CC BY 4.0 です（https://creativecommons.org/licenses/by/4.0/ ）。キットの要約は論文の内容を日本語でまとめ直したもので、原文から変更しています。英語の例文は論文から引用しました。
 - 日本語の閾値は、文化審議会「公用文作成の考え方」（2022年1月7日建議）を参考にしました。
-- このキットの利用条件は、福原玄が定めます。
+- このキットは MIT License で公開しています（`LICENSE` を参照）。ただし、論文から引用した英語の例文は、元の CC BY 4.0 の条件に従います。
