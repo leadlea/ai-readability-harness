@@ -6,6 +6,8 @@ AI エージェントが書く文章は、人には読みにくくなりやす�
 
 説明の全体は `guide.html` にあります。ブラウザで開いてください。
 
+解説記事（Qiita）: [AIの文章はなぜ読みにくいのか ― 論文の6つの原因を、Kiro と Claude Code のハーネスで抑える](https://qiita.com/mjof8673/items/ba65eb795c7ed621d6de)
+
 ## 中身
 
 | パス | 役割 |
