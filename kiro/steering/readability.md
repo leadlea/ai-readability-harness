@@ -78,7 +78,7 @@ inclusion: always
 ## 4. 推敲の手順（出す前に確かめる）
 論文は、プロンプトによる対策を検証していない。以下は、論文の仮説から導いた運用である。
 1. チャットの回答は、送る前に5章の確認表を1回当てる。長いセッションの後半、作業報告、PR の説明、コミットメッセージでも省かない。
-2. ファイルの成果物（.md .txt .html .tex など）は、書いた後に検査スクリプトを実行し、指摘を直す。Kiro では `python3 ~/.kiro/hooks/readability.py lint <ファイル>`、Claude Code では `python3 ~/.claude/hooks/readability.py lint <ファイル>` を使う。
+2. ファイルの成果物（.md .txt .html .tex など）は、書いた後に検査スクリプトを実行し、指摘を直す。Kiro では `python3 ~/.kiro/hooks/readability.py lint <ファイル>`、Claude Code では `python3 ~/.claude/hooks/readability.py lint <ファイル>` を使う。スクリプトが無い環境（Kiro Web のクラウドセッションなど）では、実行せずに、5章の確認表を1回当てて代える。
 3. スクリプトは候補を出すだけなので、採否は文脈で決める。論文も、構文解析で候補を出してから、分類器で採否を決めている（Appendix B.1）。
 4. Stop フックは、そのターンで書いた文書を検査する。「高」が1件以上か、「中」が多いと、推敲のターンを1回だけ求める。直さない指摘には、理由を1行で書く。
 5. 正式名称で指摘が出たら、許可リストに1行で加える。許可リストは、Kiro では `~/.kiro/readability/allow.txt`、Claude Code では `~/.claude/readability/allow.txt` にある。悪い例を意図して載せるファイルには、先頭20行以内に `readability: off` と書く。
