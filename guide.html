@@ -57,16 +57,16 @@ footer{padding:32px 0 56px;color:var(--muted);font-size:13px;border-top:1px soli
 <a href="#summary">1. 要約</a><a href="#paper">2. 論文の要点</a><a href="#features">3. 6つの特徴</a>
 <a href="#design">4. 設計</a><a href="#install">5. 導入手順</a><a href="#custom">6. 自社向けの調整</a>
 <a href="#evaluate">7. 効果の確かめ方</a><a href="#limits">8. 限界</a>
-<a href="#claude">付録A Claude Code</a><a href="#files">付録B ファイル</a><a href="#credits">出典</a>
+<a href="#claude">付録A Claude Code</a><a href="#kiroweb">付録B Kiro Web</a><a href="#files">付録C ファイル</a><a href="#credits">出典</a>
 </div></nav>
 
 <header class="hero"><div class="wrap">
-<div class="kicker">導入ガイド　版 1.0</div>
+<div class="kicker">導入ガイド　版 1.1</div>
 <h1>AI の文章を読みやすくするハーネス</h1>
 <p class="lead">AI エージェントが書く文章は、人には読みにくくなりやすい。2026年10月、米国の研究者がその原因を調べた論文を公開した。著者らは心理言語学の知見を使い、AI の文に多い書き方を特定した。このガイドでは、著者らが挙げた原因をエージェントの規則と検査に変え、自社に導入する手順を説明する。</p>
 <div class="tags">
 <span class="tag">読者: 導入作業をする開発者と AI 推進の担当者</span>
-<span class="tag">対応: Kiro（主）、Claude Code（付録A）</span>
+<span class="tag">対応: Kiro CLI（主）、Kiro Web（付録B）、Claude Code（付録A）</span>
 <span class="tag">2026-12-06</span>
 <span class="tag">提供元: 福原玄</span>
 </div>
@@ -182,6 +182,7 @@ flowchart TB
 <section id="install"><div class="wrap">
 <h2>5. 導入手順（Kiro）</h2>
 <p>前提として、Kiro CLI（V3）と python3 が必要である。動作は macOS で確かめた。Linux でも同じ手順で動く見込みだが、まだ確かめていない。Windows は対象外とする。</p>
+<p>Kiro Web（クラウドセッション）で使う場合は、付録Bを見る。</p>
 <p>キットは GitHub から取得できる。取得したフォルダで、次の手順を進める。</p>
 <pre><code>git clone https://github.com/leadlea/ai-readability-harness.git
 cd ai-readability-harness</code></pre>
@@ -270,8 +271,53 @@ printf '\n@readability-rules.md\n' >> ~/.claude/CLAUDE.md</code></pre></li>
 <p class="note">Claude Code の Stop フックには、最後の回答の本文（last_assistant_message）も渡される。これを使えば、チャットの回答も検査できる。このキットでは、まだ実装していない。</p>
 </div></section>
 
+<section id="kiroweb"><div class="wrap">
+<h2>付録B　Kiro Web（クラウドセッション）で使う</h2>
+<p>Kiro Web のクラウドセッションは、手元の <code>~/.kiro</code> を読まない。読み込むのは、次の2つである。Web、Mobile、IDE、<code>kiro-cli --cloud</code> のどれから始めたクラウドセッションでも、同じ設定が使われる。</p>
+<table>
+<tr><th>読み込み元</th><th>届き方</th><th>このハーネスで使うもの</th></tr>
+<tr><td>Configuration Sync で上げた個人の設定</td><td>その人のすべてのクラウドセッションに効く</td><td>規則だけ</td></tr>
+<tr><td>リポジトリにコミットした <code>.kiro/</code></td><td>クローンと一緒に届く</td><td>規則、フックの設定、検査スクリプトの3つ</td></tr>
+</table>
+<p>Kiro Web を使うには、Pro 以上のプランが必要である。AWS Identity Center、Okta、Microsoft Entra ID で組織として使っている場合は、先に管理者がクラウドセッションを有効にする必要がある。</p>
+<h3>おすすめ: 規則だけを Configuration Sync で上げる</h3>
+<ol class="steps">
+<li>規則のファイルだけを入れた <code>steering</code> フォルダを作る。<code>~/.kiro/steering</code> をそのまま上げると、まだクラウドにないファイルが最初からすべて選ばれた状態になる。ほかの規則まで上げないために、規則だけのフォルダにする。
+<pre><code>mkdir -p ~/kiro-upload/steering
+cp ~/.kiro/steering/readability.md ~/kiro-upload/steering/</code></pre></li>
+<li>Kiro Web で「Agent Config」の「Cloud Config」を開き、ホームフォルダの <code>kiro-upload</code> の中にある <code>steering</code> フォルダをドラッグする。URL は <a href="https://app.kiro.dev/settings/cloud-config">https://app.kiro.dev/settings/cloud-config</a> である。</li>
+<li>一覧が <code>readability.md</code> の1件だけで、状態が New であることを確かめてから、「Upload 1 file」を押す。</li>
+<li>「Agent Config」の「Steering」に表示されれば完了である。<code>~/kiro-upload</code> は削除してよい。</li>
+<li>「Apply your cloud configuration to local sessions」はオフのままにする。手元のセッションは、すでに <code>~/.kiro</code> の規則を読んでいるためである。</li>
+</ol>
+<p>アップロードは手動で、手元からクラウドへの一方向である。規則を直したら、同じ手順で上げ直す。そのときの状態は Update と表示され、最初は選ばれていないので、チェックを入れてから上げる。クラウドの版は上書きされる。</p>
+<p>クラウドには検査スクリプトが無い。そのため、規則のファイルの4章に代わりの手順を書いてある。スクリプトが無い環境では、規則の5章の確認表を当てて、書いた後の検査の代わりにする。</p>
+<h3>フックは Configuration Sync で上げない</h3>
+<ul>
+<li>上がるのは「フックの定義ファイル」である。<code>.py</code> も一緒に上がるかは、ドキュメントに書かれていない。</li>
+<li>スクリプトが無いとき、python3 は終了コード 2 を返す。Kiro CLI では、終了コード 2 は PreToolUse ならツールの実行を止め、UserPromptSubmit なら入力を止める。Web でも同じ扱いなら、ファイルの書き込みと入力が止まる。</li>
+<li><code>~/.kiro/hooks/</code> にほかのフックもある場合は、それらでも同じことが起きうる。</li>
+</ul>
+<h3>フックまで効かせたい場合: リポジトリに入れる</h3>
+<ol class="steps">
+<li>対象のリポジトリのルートで、規則、フックの設定、検査スクリプト、許可リストを置く。<code>&lt;キット&gt;</code> は、このキットを取得したフォルダに置き換える。
+<pre><code>mkdir -p .kiro/steering .kiro/hooks .kiro/readability
+cp &lt;キット&gt;/kiro/steering/readability.md .kiro/steering/
+cp &lt;キット&gt;/kiro/hooks/readability.py &lt;キット&gt;/kiro/hooks/readability.json .kiro/hooks/
+cp &lt;キット&gt;/kiro/readability/allow.txt .kiro/readability/</code></pre></li>
+<li><code>.kiro/hooks/readability.json</code> の3つのコマンドを、リポジトリのルートからの相対パスに直す。たとえば <code>python3 .kiro/hooks/readability.py stop</code> とする。ドキュメントには、フックのコマンドはプロジェクトのルートで実行される、と書かれている。規則の中にある lint のコマンドも、同じように直す。</li>
+<li>状態ファイルは <code>.kiro/readability/</code> にできる。次の3つを <code>.gitignore</code> に入れる。入れないと、Kiro が作る PR に混ざるおそれがある。許可リストの <code>allow.txt</code> は、コミットしてよい。
+<pre><code>.kiro/readability/sessions/
+.kiro/readability/last_session
+.kiro/readability/readability.log</code></pre></li>
+<li>この設定は、そのリポジトリを使う全員に効く。チームの合意を取ってから入れる。</li>
+</ol>
+<p class="note">Kiro Web での動作は、まだ確かめていない。クラウドに python3 があるかは、ドキュメントに書かれていない。終了コードと、Stop フックが推敲を求めたときの扱いも、Web については書かれていない。1つのセッションで複数のリポジトリを開いたときの作業フォルダも、書かれていない。最初に1つのリポジトリで試し、Kiro Web の Terminal で <code>command -v python3</code> と <code>pwd</code> を確かめる。</p>
+<p>出典: <a href="https://kiro.dev/docs/web/cloud-configuration">Configuration Sync</a>、<a href="https://kiro.dev/docs/cloud-sessions">Cloud sessions</a>、<a href="https://kiro.dev/docs/hooks">Hooks</a>（いずれも 2026-12-06 に確認）</p>
+</div></section>
+
 <section id="files"><div class="wrap">
-<h2>付録B　ファイル一覧</h2>
+<h2>付録C　ファイル一覧</h2>
 <table>
 <tr><th>パス</th><th>役割</th></tr>
 <tr><td><code>guide.html</code></td><td>このガイド</td></tr>
@@ -294,13 +340,14 @@ printf '\n@readability-rules.md\n' >> ~/.claude/CLAUDE.md</code></pre></li>
 <li>文化審議会「公用文作成の考え方」（2022年1月7日建議）。<a href="https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93650001_02.pdf">文化庁の公開資料</a></li>
 <li>Claude Code Docs「Hooks reference」と「Memory」。<a href="https://code.claude.com/docs/en/hooks">https://code.claude.com/docs/en/hooks</a></li>
 <li>Kiro のフックの仕様は、<a href="https://kiro.dev/docs/hooks">kiro.dev の Hooks のドキュメント</a>に基づく。</li>
+<li>Kiro Web の仕様は、kiro.dev の <a href="https://kiro.dev/docs/web/cloud-configuration">Configuration Sync</a> と <a href="https://kiro.dev/docs/cloud-sessions">Cloud sessions</a> のドキュメントに基づく（2026-12-06 に確認）。</li>
 <li>このキットの最新版は、GitHub で公開している。<a href="https://github.com/leadlea/ai-readability-harness">https://github.com/leadlea/ai-readability-harness</a></li>
 <li>このキットの解説記事は、Qiita に公開している。<a href="https://qiita.com/mjof8673/items/ba65eb795c7ed621d6de">https://qiita.com/mjof8673/items/ba65eb795c7ed621d6de</a></li>
 <li>このキットは MIT License で公開している。論文から引用した例文は、元の CC BY 4.0 の条件に従う。</li>
 </ul>
 </div></section>
 
-<footer><div class="wrap">AI の文章を読みやすくするハーネス 導入ガイド　版 1.0（2026-12-06）　提供元: 福原玄</div></footer>
+<footer><div class="wrap">AI の文章を読みやすくするハーネス 導入ガイド　版 1.1（2026-12-06）　提供元: 福原玄</div></footer>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
 mermaid.initialize({startOnLoad:true,theme:"base",flowchart:{useMaxWidth:true},themeVariables:{background:"#ffffff",primaryColor:"#eef5fb",primaryTextColor:"#1f2328",primaryBorderColor:"#0b5394",lineColor:"#57606a",secondaryColor:"#f6f8fa",tertiaryColor:"#ffffff",edgeLabelBackground:"#ffffff",fontFamily:"Hiragino Sans, Noto Sans JP, sans-serif"}});

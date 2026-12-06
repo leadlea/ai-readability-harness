@@ -1,6 +1,6 @@
 # 読みやすさハーネス（導入キット）
 
-版 1.0（2026-12-06）　提供元: 福原玄　リポジトリ: https://github.com/leadlea/ai-readability-harness
+版 1.1（2026-12-06）　提供元: 福原玄　リポジトリ: https://github.com/leadlea/ai-readability-harness
 
 AI エージェントが書く文章は、人には読みにくくなりやすい。このキットは、その原因を調べた論文の知見を、エージェントの規則と検査に変えたものです。Kiro で使えます。Claude Code 向けの手順も付けました。
 
@@ -47,7 +47,7 @@ python3 ~/.kiro/hooks/readability.py lint samples/after.md
 4. 新しいセッションを開き、`/hooks` で readability で始まる3つのフックが表示されることを確かめます。
 5. エージェントに AI 調の短い Markdown を書かせ、応答の終わりに推敲のターンが1回入ることを確かめます。
 
-Claude Code への導入は、`guide.html` の付録Aを見てください。
+Claude Code への導入は、`guide.html` の付録Aを見てください。Kiro Web（クラウドセッション）で使う場合は、付録Bを見てください。
 
 ## 止め方と戻し方
 
