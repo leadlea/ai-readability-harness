@@ -1,0 +1,39 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "readability-record",
+      "description": "書き込み系ツールの対象が文書ファイル（.md .txt .html .tex など）なら、そのパスをターンの記録に加える。何も出力しない。",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "python3 \"$HOME/.kiro/hooks/readability.py\" pretool"
+      },
+      "timeout": 5,
+      "enabled": true
+    },
+    {
+      "name": "readability-reminder",
+      "description": "ユーザーの入力ごとにターンの記録を初期化し、読みやすさの規則を短く文脈に加える。",
+      "trigger": "UserPromptSubmit",
+      "action": {
+        "type": "command",
+        "command": "python3 \"$HOME/.kiro/hooks/readability.py\" prompt"
+      },
+      "timeout": 5,
+      "enabled": true
+    },
+    {
+      "name": "readability-revise",
+      "description": "応答の終了時に、このターンで書いた文書ファイルを検査する。強い指摘があれば、推敲のターンを1回だけ求める。",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "python3 \"$HOME/.kiro/hooks/readability.py\" stop"
+      },
+      "timeout": 30,
+      "enabled": true
+    }
+  ]
+}
